@@ -1,2 +1,3 @@
 // Export barrel pour les controllers
-// TODO: Exporter les controllers une fois créés
+export { PlaylistController } from './playlistController';
+export { SongController } from './songController';

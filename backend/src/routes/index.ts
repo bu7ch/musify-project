@@ -1,2 +1,3 @@
 // Export barrel pour les routes
-// TODO: Exporter les routes une fois créées
+export { default as playlistRoutes } from './playlistRoutes';
+export { default as songRoutes } from './songRoutes';
