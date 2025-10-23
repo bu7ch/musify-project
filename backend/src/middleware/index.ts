@@ -1,2 +1,4 @@
 // Export barrel pour les middleware
-// TODO: Exporter les middleware une fois créés
+export * from './errorHandler';
+export * from './validation';
+export * from './auth';

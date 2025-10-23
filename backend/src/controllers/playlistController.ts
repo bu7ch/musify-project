@@ -13,12 +13,35 @@ export class PlaylistController {
   }
 
   /**
-   * Récupère toutes les playlists
+   * Récupère toutes les playlists avec pagination
    */
-  async getAllPlaylists(_req: Request, res: Response): Promise<void> {
+  async getAllPlaylists(req: Request, res: Response): Promise<void> {
     try {
+      const { page = 1, limit = 20, search: _search } = req.query;
+      const pageNum = Number(page);
+      const limitNum = Number(limit);
+      
+      // TODO: Implémenter la logique de pagination et recherche en DB
       const playlists = await this.playlistService.getAllPlaylists();
-      ok(res, playlists);
+      
+      // Simulation de pagination
+      const startIndex = (pageNum - 1) * limitNum;
+      const endIndex = startIndex + limitNum;
+      const paginatedPlaylists = playlists.slice(startIndex, endIndex);
+      
+      const response = {
+        data: paginatedPlaylists,
+        pagination: {
+          page: pageNum,
+          limit: limitNum,
+          total: playlists.length,
+          totalPages: Math.ceil(playlists.length / limitNum),
+          hasNext: endIndex < playlists.length,
+          hasPrev: pageNum > 1
+        }
+      };
+      
+      ok(res, response);
     } catch (error) {
       fail(res, 500, 'Erreur lors de la récupération des playlists');
     }

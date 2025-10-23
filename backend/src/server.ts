@@ -4,6 +4,7 @@ import cors from 'cors';
 import helmet from 'helmet';
 import dotenv from 'dotenv';
 import apiRoutes from './routes/apiRoutes';
+import { errorHandler } from './middleware';
 
 dotenv.config();
 
@@ -28,7 +29,11 @@ app.use('*', (_req: Request, res: Response) => {
   res.status(404).json({ success: false, error: 'Route non trouvée' });
 });
 
+// Middleware de gestion des erreurs (doit être en dernier)
+app.use(errorHandler);
+
 app.listen(PORT, () => {
   console.log(`[backend] ready on http://localhost:${PORT}/health`);
   console.log(`[backend] API disponible sur http://localhost:${PORT}/api`);
+  console.log(`[backend] Auth disponible sur http://localhost:${PORT}/api/auth`);
 });
