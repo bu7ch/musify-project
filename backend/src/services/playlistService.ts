@@ -4,47 +4,52 @@ import { Playlist } from '../types/shared';
  * Service pour la gestion des playlists
  */
 export class PlaylistService {
+  private playlists: Map<string, Playlist> = new Map();
+
   /**
    * Récupère toutes les playlists
    */
   async getAllPlaylists(): Promise<Playlist[]> {
-    // TODO: Implémenter la logique de récupération depuis la DB
-    return [];
+    return Array.from(this.playlists.values());
   }
 
   /**
    * Récupère une playlist par son ID
    */
-  async getPlaylistById(_id: string): Promise<Playlist | null> {
-    // TODO: Implémenter la logique de récupération depuis la DB
-    return null;
+  async getPlaylistById(id: string): Promise<Playlist | null> {
+    return this.playlists.get(id) || null;
   }
 
   /**
    * Crée une nouvelle playlist
    */
   async createPlaylist(playlist: Omit<Playlist, 'id'>): Promise<Playlist> {
-    // TODO: Implémenter la logique de création en DB
     const newPlaylist: Playlist = {
       ...playlist,
       id: crypto.randomUUID(),
     };
+    this.playlists.set(newPlaylist.id, newPlaylist);
     return newPlaylist;
   }
 
   /**
    * Met à jour une playlist existante
    */
-  async updatePlaylist(_id: string, _updates: Partial<Playlist>): Promise<Playlist | null> {
-    // TODO: Implémenter la logique de mise à jour en DB
-    return null;
+  async updatePlaylist(id: string, updates: Partial<Playlist>): Promise<Playlist | null> {
+    const existingPlaylist = this.playlists.get(id);
+    if (!existingPlaylist) {
+      return null;
+    }
+    
+    const updatedPlaylist = { ...existingPlaylist, ...updates };
+    this.playlists.set(id, updatedPlaylist);
+    return updatedPlaylist;
   }
 
   /**
    * Supprime une playlist
    */
-  async deletePlaylist(_id: string): Promise<boolean> {
-    // TODO: Implémenter la logique de suppression en DB
-    return false;
+  async deletePlaylist(id: string): Promise<boolean> {
+    return this.playlists.delete(id);
   }
 }
