@@ -25,7 +25,7 @@ router.post('/login',
 // GET /api/auth/profile - Profil utilisateur (authentifié)
 router.get('/profile', 
   authenticateToken,
-  authController.getProfile
+  authController.profile
 );
 
 export default router;

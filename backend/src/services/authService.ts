@@ -1,33 +1,7 @@
+import { prisma } from '../config/database';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
-
-/**
- * Interface pour les données d'utilisateur
- */
-export interface User {
-  id: string;
-  email: string;
-  username: string;
-  password: string;
-  createdAt: Date;
-}
-
-/**
- * Interface pour les données de connexion
- */
-export interface LoginData {
-  email: string;
-  password: string;
-}
-
-/**
- * Interface pour les données d'inscription
- */
-export interface RegisterData {
-  email: string;
-  password: string;
-  username: string;
-}
+import { createError } from '../middleware/errorHandler';
 
 /**
  * Service d'authentification
@@ -48,7 +22,7 @@ export class AuthService {
   }
 
   /**
-   * Vérifie un mot de passe
+   * Compare un mot de passe avec son hash
    */
   async verifyPassword(password: string, hashedPassword: string): Promise<boolean> {
     return bcrypt.compare(password, hashedPassword);
@@ -68,54 +42,95 @@ export class AuthService {
   /**
    * Vérifie un token JWT
    */
-  verifyToken(token: string): any {
-    return jwt.verify(token, this.jwtSecret);
+  verifyToken(token: string): { id: string; email: string; username: string } | null {
+    try {
+      const decoded = jwt.verify(token, this.jwtSecret);
+      return decoded as { id: string; email: string; username: string };
+    } catch (error) {
+      return null;
+    }
   }
 
   /**
-   * Inscription d'un nouvel utilisateur
+   * Enregistre un nouvel utilisateur
    */
-  async register(data: RegisterData): Promise<{ user: Omit<User, 'password'>; token: string }> {
-    // TODO: Implémenter la logique de création en DB
-    const hashedPassword = await this.hashPassword(data.password);
-    
-    const user: User = {
-      id: crypto.randomUUID(),
-      email: data.email,
-      username: data.username,
-      password: hashedPassword,
-      createdAt: new Date()
-    };
+  async register(username: string, email: string, passwordPlain: string) {
+    // Vérifier si l'utilisateur existe déjà
+    const existingUser = await prisma.user.findFirst({
+      where: {
+        OR: [
+          { email },
+          { username }
+        ]
+      }
+    });
 
-    const token = this.generateToken(user);
-    const { password, ...userWithoutPassword } = user;
-
-    return { user: userWithoutPassword, token };
-  }
-
-  /**
-   * Connexion d'un utilisateur
-   */
-  async login(data: LoginData): Promise<{ user: Omit<User, 'password'>; token: string }> {
-    // TODO: Implémenter la logique de récupération depuis la DB
-    // Pour l'instant, simulation avec un utilisateur fictif
-    const mockUser: User = {
-      id: '1',
-      email: data.email,
-      username: 'testuser',
-      password: await this.hashPassword('password123'),
-      createdAt: new Date()
-    };
-
-    const isValidPassword = await this.verifyPassword(data.password, mockUser.password);
-    
-    if (!isValidPassword) {
-      throw new Error('Email ou mot de passe incorrect');
+    if (existingUser) {
+      throw createError('Cet email ou nom d\'utilisateur est déjà utilisé', 409);
     }
 
-    const token = this.generateToken(mockUser);
-    const { password, ...userWithoutPassword } = mockUser;
+    // Hacher le mot de passe
+    const hashedPassword = await this.hashPassword(passwordPlain);
 
+    // Créer l'utilisateur
+    const user = await prisma.user.create({
+      data: {
+        username,
+        email,
+        password: hashedPassword
+      },
+      select: {
+        id: true,
+        username: true,
+        email: true,
+        createdAt: true
+        // password n'est pas sélectionné (sécurité)
+      }
+    });
+
+    return user;
+  }
+
+  /**
+   * Connecte un utilisateur
+   */
+  async login(email: string, passwordPlain: string) {
+    // Trouver l'utilisateur
+    const user = await prisma.user.findUnique({
+      where: { email }
+    });
+
+    if (!user) {
+      throw createError('Email ou mot de passe invalide', 401);
+    }
+
+    // Vérifier le mot de passe
+    const isPasswordValid = await this.verifyPassword(passwordPlain, user.password);
+    if (!isPasswordValid) {
+      throw createError('Email ou mot de passe invalide', 401);
+    }
+
+    // Générer le token
+    const token = this.generateToken(user);
+
+    // Retourner l'utilisateur sans le mot de passe
+    const { password, ...userWithoutPassword } = user;
     return { user: userWithoutPassword, token };
+  }
+
+  /**
+   * Récupère un utilisateur par son ID
+   */
+  async getUserById(id: string) {
+    return prisma.user.findUnique({
+      where: { id },
+      select: {
+        id: true,
+        username: true,
+        email: true,
+        createdAt: true,
+        updatedAt: true
+      }
+    });
   }
 }

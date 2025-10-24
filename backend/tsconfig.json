@@ -7,7 +7,10 @@
       "baseUrl": ".",
       "paths": {
         "@musify/shared": ["../shared"]
-      }
+      },
+      "esModuleInterop": true,
+      "allowSyntheticDefaultImports": true
     },
-    "include": ["src"]
+    "include": ["src"],
+    "exclude": ["src/__tests__/**/*"]
   }
