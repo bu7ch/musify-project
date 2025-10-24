@@ -96,6 +96,18 @@ describe('PlaylistController', () => {
         error: 'Playlist non trouvée'
       });
     });
+
+    it('doit gérer les erreurs lors de la récupération d\'une playlist par ID', async () => {
+      mockPlaylistService.getPlaylistById.mockRejectedValue(new Error('Service error'));
+
+      await playlistController.getPlaylistById(mockReq as Request, mockRes as Response);
+
+      expect(mockRes.status).toHaveBeenCalledWith(500);
+      expect(mockRes.json).toHaveBeenCalledWith({
+        success: false,
+        error: 'Erreur lors de la récupération de la playlist'
+      });
+    });
   });
 
   describe('createPlaylist', () => {
@@ -109,6 +121,18 @@ describe('PlaylistController', () => {
       expect(mockRes.json).toHaveBeenCalledWith({
         success: true,
         data: newPlaylist
+      });
+    });
+
+    it('doit gérer les erreurs lors de la création d\'une playlist', async () => {
+      mockPlaylistService.createPlaylist.mockRejectedValue(new Error('Service error'));
+
+      await playlistController.createPlaylist(mockReq as Request, mockRes as Response);
+
+      expect(mockRes.status).toHaveBeenCalledWith(500);
+      expect(mockRes.json).toHaveBeenCalledWith({
+        success: false,
+        error: 'Erreur lors de la création de la playlist'
       });
     });
   });
@@ -138,6 +162,18 @@ describe('PlaylistController', () => {
         error: 'Playlist non trouvée'
       });
     });
+
+    it('doit gérer les erreurs lors de la mise à jour d\'une playlist', async () => {
+      mockPlaylistService.updatePlaylist.mockRejectedValue(new Error('Service error'));
+
+      await playlistController.updatePlaylist(mockReq as Request, mockRes as Response);
+
+      expect(mockRes.status).toHaveBeenCalledWith(500);
+      expect(mockRes.json).toHaveBeenCalledWith({
+        success: false,
+        error: 'Erreur lors de la mise à jour de la playlist'
+      });
+    });
   });
 
   describe('deletePlaylist', () => {
@@ -162,6 +198,18 @@ describe('PlaylistController', () => {
       expect(mockRes.json).toHaveBeenCalledWith({
         success: false,
         error: 'Playlist non trouvée'
+      });
+    });
+
+    it('doit gérer les erreurs lors de la suppression d\'une playlist', async () => {
+      mockPlaylistService.deletePlaylist.mockRejectedValue(new Error('Service error'));
+
+      await playlistController.deletePlaylist(mockReq as Request, mockRes as Response);
+
+      expect(mockRes.status).toHaveBeenCalledWith(500);
+      expect(mockRes.json).toHaveBeenCalledWith({
+        success: false,
+        error: 'Erreur lors de la suppression de la playlist'
       });
     });
   });
